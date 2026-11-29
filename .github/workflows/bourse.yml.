@@ -1,0 +1,44 @@
+name: Bourse - cours et alertes
+
+on:
+  schedule:
+    - cron: "*/30 7-21 * * 1-5"
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "watch (cours + alertes) ou comite (comité IA)"
+        default: "watch"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bourse
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet yfinance requests
+      - name: Cours, alertes et comité
+        run: python watcher.py
+        env:
+          MODE: ${{ github.event.schedule == '0 6 * * 1' && 'comite' || inputs.mode || 'watch' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - name: Enregistrer les données
+        run: |
+          git config user.name "bourse-bot"
+          git config user.email "bourse-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Cours $(date -u '+%F %H:%M')"
+          git pull --rebase --quiet || true
+          git push
