@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "updated": "2026-09-11T15:25:00Z",
+  "goal": { "start": 80000, "target": 300000, "startDate": "2026-09-01", "years": 5 },
+  "settings": { "dailyMovePct": 4, "vixAlert": 25, "brentAlert": 110, "indexDropPct": 2.5 },
+  "accounts": {
+    "PEA": { "label": "PEA", "currency": "EUR", "cash": 43.22 },
+    "ETORO": { "label": "eToro", "currency": "USD", "cash": 4988.31 }
+  },
+  "positions": [
+    { "id": "p1", "account": "PEA", "ticker": "", "name": "MSCI EMU EUR (Acc)", "currency": "EUR", "qty": 0, "pru": 0, "fallbackValue": 9804.00, "fallbackCost": 9789.00, "buy": [], "tp": [], "stop": null, "thesis": "Cœur de portefeuille zone euro" },
+    { "id": "p2", "account": "PEA", "ticker": "ENGI.PA", "name": "Engie", "currency": "EUR", "qty": 0, "pru": 0, "fallbackValue": 8108.22, "fallbackCost": 7390.25, "buy": [{ "price": 14, "amount": 1000 }], "tp": [{ "price": 17, "pct": 25 }, { "price": 19, "pct": 25 }], "stop": null, "thesis": "Utility européenne, prix de l'énergie" },
+    { "id": "p3", "account": "PEA", "ticker": "CA.PA", "name": "Carrefour", "currency": "EUR", "qty": 0, "pru": 0, "fallbackValue": 7855.60, "fallbackCost": 6952.67, "buy": [{ "price": 20, "amount": 500 }], "tp": [{ "price": 22, "pct": 25 }, { "price": 25, "pct": 25 }], "stop": null, "thesis": "Re-rating value" },
+    { "id": "p4", "account": "PEA", "ticker": "PUST.PA", "name": "PEA Nasdaq 100 EUR (Acc)", "currency": "EUR", "qty": 0, "pru": 0, "fallbackValue": 5591.30, "fallbackCost": 5636.80, "buy": [], "tp": [], "stop": null, "thesis": "Exposition tech US dans le PEA" },
+    { "id": "p5", "account": "PEA", "ticker": "COFA.PA", "name": "Coface", "currency": "EUR", "qty": 0, "pru": 0, "fallbackValue": 4170.78, "fallbackCost": 4079.72, "buy": [], "tp": [{ "price": 15, "pct": 25 }, { "price": 17, "pct": 25 }], "stop": null, "thesis": "Assureur-crédit, rendement" },
+
+    { "id": "e1", "account": "ETORO", "ticker": "MSFT", "name": "Microsoft", "currency": "USD", "qty": 18.1022, "pru": 420.00, "buy": [], "tp": [{ "price": 540, "pct": 20 }, { "price": 580, "pct": 25 }], "stop": null, "thesis": "Cloud + IA" },
+    { "id": "e2", "account": "ETORO", "ticker": "OD7C.DE", "name": "OD7C", "currency": "EUR", "qty": 48.205, "pru": 44.824, "buy": [], "tp": [], "stop": null, "thesis": "" },
+    { "id": "e3", "account": "ETORO", "ticker": "NVDA", "name": "Nvidia", "currency": "USD", "qty": 44.2545, "pru": 214.667, "buy": [{ "price": 200, "amount": 1500 }, { "price": 185, "amount": 2000 }], "tp": [], "stop": null, "thesis": "Leader calcul IA" },
+    { "id": "e4", "account": "ETORO", "ticker": "META", "name": "Meta", "currency": "USD", "qty": 8.1389, "pru": 638.905, "buy": [], "tp": [{ "price": 700, "pct": 20 }, { "price": 785, "pct": 25 }], "stop": null, "thesis": "Publicité + IA" },
+    { "id": "e5", "account": "ETORO", "ticker": "IWM", "name": "Russell 2000", "currency": "USD", "qty": 13.5648, "pru": 294.82, "buy": [], "tp": [], "stop": null, "thesis": "Small caps US" },
+    { "id": "e6", "account": "ETORO", "ticker": "AVGO", "name": "Broadcom", "currency": "USD", "qty": 12.4732, "pru": 400.86, "buy": [{ "price": 350, "amount": 1500 }, { "price": 320, "amount": 2000 }], "tp": [{ "price": 480, "pct": 20 }, { "price": 533, "pct": 25 }], "stop": null, "thesis": "Puces IA sur mesure" },
+    { "id": "e7", "account": "ETORO", "ticker": "URA", "name": "Uranium ETF", "currency": "USD", "qty": 100.6871, "pru": 49.614, "buy": [], "tp": [], "stop": null, "thesis": "Nucléaire" },
+    { "id": "e8", "account": "ETORO", "ticker": "GOOGL", "name": "Alphabet", "currency": "USD", "qty": 10.4759, "pru": 381.83, "buy": [{ "price": 320, "amount": 1500 }, { "price": 300, "amount": 2000 }], "tp": [], "stop": null, "thesis": "Search + Cloud + Gemini" },
+    { "id": "e9", "account": "ETORO", "ticker": "GLD", "name": "Or (GLD)", "currency": "USD", "qty": 6.5422, "pru": 458.497, "buy": [], "tp": [], "stop": null, "thesis": "Couverture géopolitique" },
+    { "id": "e10", "account": "ETORO", "ticker": "VRT", "name": "Vertiv", "currency": "USD", "qty": 15.185, "pru": 329.273, "buy": [], "tp": [], "stop": null, "thesis": "Infrastructure data centers" },
+    { "id": "e11", "account": "ETORO", "ticker": "NXI.PA", "name": "Nexity", "currency": "EUR", "qty": 161.748, "pru": 14.74, "buy": [], "tp": [], "stop": null, "thesis": "Thèse cassée : vente recommandée" }
+  ],
+  "flows": [],
+  "manualHistory": [],
+  "events": [
+    { "date": "2026-12-09", "label": "Décision Fed (FOMC)" },
+    { "date": "2026-12-17", "label": "Décision BCE" }
+  ]
+}
