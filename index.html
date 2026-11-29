@@ -1,519 +1,670 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Bourse" />
-<meta name="theme-color" content="#fffbeb" />
-<title>Carnet de bourse</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14202B">
+<title>Bourse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fffbeb;          /* amber-50  */
-    --card: #ffffff;
-    --border: #fde68a;      /* amber-200 */
-    --border-soft: #fef3c7; /* amber-100 */
-    --accent: #fcd34d;      /* amber-300 */
-    --accent-strong: #fbbf24;/* amber-400 */
-    --accent-ink: #b45309;  /* amber-700 */
-    --ink: #1c1917;         /* stone-900 */
-    --ink-soft: #78716c;    /* stone-500 */
-    --ink-faint: #a8a29e;   /* stone-400 */
-    --up: #047857; --up-bg: #ecfdf5; --up-border: #a7f3d0;
-    --down: #b91c1c; --down-bg: #fef2f2; --down-border: #fecaca;
-    --sheet: #fef3c7;
-    font-family: 'Quicksand', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
-  body { padding-bottom: env(safe-area-inset-bottom); }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 96px; }
-  .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --surface2:#F5F7F9; --ink:#14202B; --muted:#5D6B78; --line:#DDE3E9;
+  --accent:#2B59C3; --gain:#11805A; --loss:#C23B32; --warn:#A86A06; --pea:#0F7B7A; --etoro:#A86A06;
+  --hero:#14202B; --hero-ink:#F2F5F8; --hero-muted:#9FB0C0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C131A; --surface:#141E28; --surface2:#1A2632; --ink:#E6ECF1; --muted:#93A2B0; --line:#25333F;
+  --accent:#86A8FF; --gain:#3CC58C; --loss:#FF7A6E; --warn:#E9B04F; --pea:#4FC4C2; --etoro:#E9B04F;
+  --hero:#141E28; --hero-ink:#F2F5F8; --hero-muted:#93A2B0; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C131A; --surface:#141E28; --surface2:#1A2632; --ink:#E6ECF1; --muted:#93A2B0; --line:#25333F;
+  --accent:#86A8FF; --gain:#3CC58C; --loss:#FF7A6E; --warn:#E9B04F; --pea:#4FC4C2; --etoro:#E9B04F;
+  --hero:#141E28; --hero-ink:#F2F5F8; --hero-muted:#93A2B0; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:10}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
 
-  /* Header */
-  header { padding: 28px 0 18px; }
-  .eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); font-weight: 700; margin: 0; }
-  h1 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 0; }
-  .gear { position: absolute; top: 26px; right: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; color: var(--accent-ink); }
-  .head-row { position: relative; }
+/* Hero : trajectoire vers l'objectif */
+.hero{background:var(--hero);color:var(--hero-ink);padding:18px 0 20px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero-label{color:var(--hero-muted);font-size:13px}
+.hero-total{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.hero-day{font-size:14px;font-weight:600;margin-top:4px}
+.refresh{background:transparent;border:1px solid #33465A;color:var(--hero-ink);border-radius:10px;padding:7px 10px;font-size:13px}
+.track{margin-top:18px}
+.track-bar{position:relative;height:10px;border-radius:5px;background:#26384A;overflow:visible}
+.track-fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,#3D7BE0,#4FC4C2)}
+.track-plan{position:absolute;top:-4px;width:2px;height:18px;background:#F2F5F8}
+.track-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--hero-muted);margin-top:8px;gap:8px}
+.track-legend b{color:var(--hero-ink);font-weight:600}
+.split{display:flex;gap:16px;margin-top:14px;font-size:13px;color:var(--hero-muted)}
+.split b{color:var(--hero-ink);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 
-  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .card-sm { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .card-sm.up { border-color: var(--up-border); background: var(--up-bg); }
-  .card-sm.down { border-color: var(--down-border); background: var(--down-bg); }
-  .card-sm .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-faint); font-weight: 600; }
-  .card-sm .val { font-size: 18px; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
-  .card-sm.up .val { color: var(--up); }
-  .card-sm.down .val { color: var(--down); }
-
-  /* Tabs */
-  .tabs { display: flex; gap: 4px; background: var(--sheet); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
-  .tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 0; border: 0; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); background: transparent; cursor: pointer; }
-  .tabs button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-
-  /* Cards / forms */
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
-  .field input, .field select { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font: inherit; font-size: 14px; color: var(--ink); background: var(--card); }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(252,211,77,.4); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .hint { font-size: 12px; color: var(--ink-soft); margin: 4px 0 0; }
-  .hint .mono { font-weight: 600; color: var(--ink); }
-
-  .btn { width: 100%; background: var(--accent); border: 1px solid var(--accent-strong); color: var(--ink); border-radius: 12px; padding: 12px; font: inherit; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
-  .btn:active { background: var(--accent-strong); }
-  .btn.ghost { background: var(--card); border-color: var(--border); font-weight: 600; }
-
-  .msg { border-radius: 9px; padding: 9px 12px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-  .msg.err { color: var(--down); background: var(--down-bg); border: 1px solid var(--down-border); }
-  .msg.ok  { color: var(--up); background: var(--up-bg); border: 1px solid var(--up-border); display: flex; align-items: center; gap: 8px; }
-
-  /* Portfolio */
-  .group { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); margin-bottom: 12px; }
-  .group > .ghead { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: none; border: 0; text-align: left; font: inherit; cursor: pointer; }
-  .ghead .name { font-weight: 700; }
-  .ghead .name span { color: var(--ink-faint); font-weight: 500; font-size: 14px; }
-  .ghead .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
-  .ghead .gain { font-weight: 700; font-size: 14px; }
-  .gain.pos { color: var(--up); } .gain.neg { color: var(--down); }
-  .lots { border-top: 1px solid var(--border-soft); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .lot { background: var(--bg); border-radius: 12px; padding: 12px; }
-  .lot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); }
-  .buy-tag { color: var(--up); font-weight: 600; }
-  .sell-tag { color: var(--down); font-weight: 600; }
-  .del { background: none; border: 0; color: var(--ink-faint); cursor: pointer; padding: 2px; flex: 0 0 auto; }
-  .del:active { color: var(--down); }
-  .lot-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
-  .sales { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .sale { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); }
-  .empty { text-align: center; color: var(--ink-soft); font-size: 14px; padding: 24px; }
-
-  /* Settings sheet */
-  .backdrop { position: fixed; inset: 0; background: rgba(28,25,23,.4); display: none; align-items: flex-end; z-index: 40; }
-  .backdrop.open { display: flex; }
-  .sheet { background: var(--card); width: 100%; max-width: 680px; margin: 0 auto; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }
-  .sheet h2 { font-size: 18px; margin: 0 0 4px; }
-  .sheet .section-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); font-weight: 700; margin: 18px 0 8px; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  svg { display: block; }
+main{padding-top:16px}
+h2{font-size:18px;margin:22px 0 10px;font-weight:700}
+h3{font-size:15px;margin:16px 0 8px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.gain{color:var(--gain)} .loss{color:var(--loss)}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,32,43,.12)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi .k{font-size:12px;color:var(--muted)} .kpi .v{font-size:17px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row .name{font-weight:700}
+.row .sub{font-size:12.5px;color:var(--muted)}
+.row .val{text-align:right;font-weight:700}
+.row .pl{text-align:right;font-size:13px;font-weight:600}
+.weight{grid-column:1/-1;height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.weight i{display:block;height:100%;background:var(--accent);opacity:.55}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;border:1px solid currentColor}
+.chip.buy{color:var(--gain)} .chip.tp{color:var(--accent)} .chip.warn{color:var(--warn)} .chip.stop{color:var(--loss)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 13px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0C131A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0C131A}}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.banner{border:1px solid var(--warn);color:var(--ink);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.tscroll{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface2);border-radius:10px;padding:9px 10px}
+.tile .k{font-size:12px;color:var(--muted)} .tile .v{font-weight:700} .tile .c{font-size:12px;font-weight:600}
+.regime{font-weight:700;font-size:16px}
+.sig{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sig:first-child{border-top:0}
+.sig .bar{width:4px;border-radius:2px;flex:none}
+.md{font-size:14.5px;line-height:1.55}
+.md h1{font-size:19px;margin:6px 0 10px} .md h2{font-size:16px;margin:18px 0 6px} .md h3{font-size:15px}
+.md table{margin:6px 0 10px} .md td,.md th{white-space:normal;text-align:left}
+.md hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.md ul{padding-left:20px;margin:6px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex;z-index:20}
+nav.tabs button{flex:1;border:0;background:none;padding:6px 2px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,16,22,.55)}
+.dlg{padding:16px;overflow:auto;max-height:90vh}
+.field{display:block;margin-top:10px}
+.field span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:9px 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.chart{width:100%;height:auto;display:block}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:50;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){.track-fill{transition:width .8s ease}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head-row">
-    <header>
-      <p class="eyebrow">Carnet de bourse</p>
-      <h1>Suivi des ordres</h1>
-      <div class="summary" id="summary"></div>
-    </header>
-    <button class="gear" id="gearBtn" aria-label="Réglages" title="Réglages">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="hero-label">Patrimoine total</div>
+        <div class="hero-total" id="hTotal">—</div>
+        <div class="hero-day" id="hDay"></div>
+      </div>
+      <button class="refresh" id="btnRefresh" type="button">Actualiser</button>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="split" id="hSplit"></div>
   </div>
+</header>
+<main class="wrap" id="view"></main>
 
-  <div class="tabs" id="tabs">
-    <button data-tab="achat">Achat</button>
-    <button data-tab="vente">Vente</button>
-    <button data-tab="portefeuille">Portefeuille</button>
-  </div>
+<nav class="tabs" id="tabs">
+  <button data-tab="pos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>Positions</button>
+  <button data-tab="perf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Rendement</button>
+  <button data-tab="conseil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Conseil</button>
+  <button data-tab="alertes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Alertes</button>
+  <button data-tab="reglages" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
 
-  <div id="view"></div>
-</div>
-
-<!-- Settings -->
-<div class="backdrop" id="backdrop">
-  <div class="sheet" id="sheet"></div>
-</div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
 <script>
 "use strict";
-
-/* ============ Config ============ */
-const STORAGE_KEY = "positions";
-const DEVISES = { EUR: { symbole: "€", label: "Euro (€)" }, USD: { symbole: "$", label: "Dollar ($)" } };
-
-/* ============ State ============ */
-const state = { positions: [], tab: "achat" };
-
-/* ============ Persistence ============ */
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state.positions = JSON.parse(raw);
-  } catch (e) { state.positions = []; }
-}
-function savePositions() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.positions)); } catch (e) {}
-}
-
-/* ============ Helpers ============ */
-function fmtMoney(n, devise) {
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise || "EUR", currencyDisplay: "narrowSymbol" }).format(n || 0);
-}
-function fmtPct(n) { return (n >= 0 ? "+" : "") + n.toFixed(2) + " %"; }
-function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
-function num(v) { return parseFloat(String(v == null ? "" : v).replace(",", ".")); } // accepte la virgule décimale FR
-function today() { return new Date().toISOString().slice(0, 10); }
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
-function coutUnitaire(p) { return p.prixAchat + (p.fraisAchat || 0) / p.quantite; }
-function remaining(p) { return p.quantite - p.ventes.reduce((s, v) => s + v.quantite, 0); }
-function groupKey(p) { return (p.ticker && p.ticker.trim().toUpperCase()) || p.nom.trim().toUpperCase(); }
-
-/* ============ Icons (inline svg) ============ */
-const I = {
-  down:  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>',
-  up:    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>',
-  check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-  ok:    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
-  trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
-  chevD: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
-  chevU: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
-  trUp:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
-  trDown:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>',
+/* ---------- utilitaires ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
 };
+const CUR = { EUR: "€", USD: "$" };
+const nf = (d = 0) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = (v, c = "EUR", d = 0) => v == null || isNaN(v) ? "—" : nf(d).format(v) + "\u202f" + (CUR[c] || c);
+const signed = (v, c, d = 0) => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + money(Math.abs(v), c, d);
+const pct = (v, d = 1) => v == null || isNaN(v) || !isFinite(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(d).format(Math.abs(v)) + "\u202f%";
+const cls = v => v > 0 ? "gain" : v < 0 ? "loss" : "";
+const num = v => { const n = parseFloat(String(v).replace(",", ".").replace(/\s/g, "")); return isNaN(n) ? null : n; };
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDate = s => s ? new Date(s).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 
-/* ============ Mutations ============ */
-function addPosition(p) {
-  state.positions.unshift(Object.assign({ id: uid(), ventes: [] }, p));
-  savePositions();
-}
-function addVente(positionId, vente) {
-  const p = state.positions.find(x => x.id === positionId);
-  if (p) { p.ventes.unshift(Object.assign({ id: uid() }, vente)); savePositions(); }
-}
-function deletePosition(id) {
-  state.positions = state.positions.filter(p => p.id !== id);
-  savePositions();
-}
+async function getJSON(u) { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+async function getText(u) { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }
 
-/* ============ Render : header ============ */
-function renderSummary() {
-  const byDev = {};
-  for (const p of state.positions) {
-    const d = p.devise || "EUR";
-    if (!byDev[d]) byDev[d] = { investi: 0, realise: 0 };
-    byDev[d].investi += remaining(p) * coutUnitaire(p);
-    byDev[d].realise += p.ventes.reduce((s, v) => s + v.gain, 0);
+/* ---------- état ---------- */
+const DEFAULT_SETTINGS = { model: "claude-sonnet-5-5", ghOwner: "gsubaru-rgb", ghRepo: "Bourse", ghBranch: "main" };
+const S = {
+  pf: null, prices: { quotes: {}, macro: {}, fx: { EURUSD: 1.16 } }, history: [], comiteBot: "", prompt: "",
+  tab: LS.get("bourse.tab", "pos"), acct: LS.get("bourse.acct", "PEA"), perfAcct: "TOTAL",
+  settings: Object.assign({}, DEFAULT_SETTINGS, LS.get("bourse.settings", {})),
+  comiteLocal: LS.get("bourse.comite", null), busy: false, excel: { history: [], flows: [] }
+};
+const EMPTY_PF = { version: 1, goal: { start: 80000, target: 300000, startDate: today(), years: 5 }, settings: {},
+  accounts: { PEA: { label: "PEA", currency: "EUR", cash: 0 }, ETORO: { label: "eToro", currency: "USD", cash: 0 } },
+  positions: [], flows: [], manualHistory: [], events: [] };
+
+function savePf(dirty = true) { if (dirty) { S.pf.dirty = true; S.pf.updated = new Date().toISOString(); } LS.set("bourse.pf", S.pf); }
+function saveSettings() { LS.set("bourse.settings", S.settings); }
+
+/* ---------- calculs ---------- */
+const fx = () => S.prices?.fx?.EURUSD || 1.16;
+function accCur(a) { return S.pf.accounts[a]?.currency || "EUR"; }
+function conv(from, to) { if (from === to) return 1; return from === "EUR" && to === "USD" ? fx() : 1 / fx(); }
+
+function posM(p) {
+  const q = S.prices.quotes?.[p.ticker] || null;
+  const ac = accCur(p.account), k = conv(p.currency || ac, ac);
+  const hasQty = p.qty > 0, price = q?.price ?? null;
+  const live = hasQty && price != null;
+  const value = live ? p.qty * price * k : (p.fallbackValue || 0);
+  const cost = hasQty && p.pru ? p.qty * p.pru * k : (p.fallbackCost ?? value);
+  const day = live && q.prev ? p.qty * (q.price - q.prev) * k : 0;
+  return { q, price, value, cost, pl: value - cost, plPct: cost ? (value / cost - 1) * 100 : 0, day, dayPct: q?.chg ?? null, live, incomplete: !hasQty || !p.ticker };
+}
+function accM(a) {
+  const ps = S.pf.positions.filter(p => p.account === a).map(p => ({ p, m: posM(p) }));
+  const invested = ps.reduce((s, x) => s + x.m.value, 0);
+  const cash = +S.pf.accounts[a]?.cash || 0, total = invested + cash;
+  const cost = ps.reduce((s, x) => s + x.m.cost, 0);
+  const day = ps.reduce((s, x) => s + x.m.day, 0);
+  ps.forEach(x => x.w = total ? x.m.value / total * 100 : 0);
+  ps.sort((a, b) => b.m.value - a.m.value);
+  return { ps, invested, cash, total, cost, pl: invested - cost, day, dayPct: total - day ? day / (total - day) * 100 : 0, cur: accCur(a) };
+}
+function totalEUR() { const p = accM("PEA"), e = accM("ETORO"); return { total: p.total + e.total / fx(), day: p.day + e.day / fx(), p, e }; }
+
+function signals(p, m, w) {
+  const out = [], px = m.price;
+  if (px != null) {
+    const buys = (p.buy || []).slice().sort((a, b) => b.price - a.price);
+    const hit = buys.filter(b => px <= b.price);
+    if (hit.length) out.push({ t: "buy", s: 3, text: `Zone d'achat ${hit[hit.length - 1].price} : ordre ${hit.map(b => b.amount).join(" + ")}` });
+    else { const next = buys[0]; if (next && px <= next.price * 1.03) out.push({ t: "buy", s: 1, text: `Proche zone d'achat ${next.price} (${pct((next.price / px - 1) * 100)})` }); }
+    const tps = (p.tp || []).filter(t => px >= t.price);
+    if (tps.length) out.push({ t: "tp", s: 3, text: `Alléger ${tps[tps.length - 1].pct} % (niveau ${tps[tps.length - 1].price} atteint)` });
+    if (p.stop && px <= p.stop) out.push({ t: "stop", s: 4, text: `Sous ${p.stop} : thèse à revoir` });
+    const hi = m.q?.high52;
+    if (hi && px < hi * 0.75) out.push({ t: "warn", s: 2, text: `${pct((px / hi - 1) * 100, 0)} du plus haut 1 an` });
+    if (m.dayPct != null && Math.abs(m.dayPct) >= (S.pf.settings?.dailyMovePct || 4)) out.push({ t: "warn", s: 2, text: `${pct(m.dayPct)} aujourd'hui` });
   }
-  const devs = Object.keys(byDev);
-  const el = document.getElementById("summary");
-
-  function card(lbl, val, positif, trend) {
-    let cls = "card-sm", ic = "";
-    if (trend) { cls += positif ? " up" : " down"; ic = positif ? I.trUp : I.trDown; }
-    return '<div class="' + cls + '"><div class="lbl">' + esc(lbl) + '</div><div class="val mono">' + ic + val + '</div></div>';
-  }
-
-  if (!devs.length) {
-    el.innerHTML =
-      card("Investi (positions ouvertes)", fmtMoney(0, "EUR"), null) +
-      card("Gain réalisé (net des ventes)", fmtMoney(0, "EUR"), true);
-    return;
-  }
-  el.innerHTML = devs.map(d => {
-    const t = byDev[d];
-    return card("Investi (" + d + ")", fmtMoney(t.investi, d), null) +
-           card("Gain réalisé (" + d + ")", fmtMoney(t.realise, d), t.realise >= 0, true);
-  }).join("");
+  if (w > 25) out.push({ t: "warn", s: 2, text: `Concentration ${nf(0).format(w)} % du compte` });
+  if (m.incomplete) out.push({ t: "warn", s: 0, text: "Quantité / ticker à compléter" });
+  return out;
 }
 
-/* ============ Render : tabs + view ============ */
-function renderTabs() {
-  document.querySelectorAll("#tabs button").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === state.tab);
+/* ---------- historique & rendement ---------- */
+function seriesAll() {
+  const map = {};
+  for (const h of [...(S.excel.history || []), ...S.history]) map[h.d] = { PEA: h.PEA, ETORO: h.ETORO, fx: h.fx };
+  for (const h of (S.pf.manualHistory || [])) { map[h.d] = map[h.d] || {}; map[h.d][h.acct] = h.value; }
+  const t = totalEUR();
+  map[today()] = { PEA: t.p.total, ETORO: t.e.total, fx: fx() };
+  return Object.keys(map).sort().map(d => ({ d, ...map[d] }));
+}
+function valOf(r, a) {
+  if (a === "TOTAL") return r.PEA != null && r.ETORO != null ? r.PEA + r.ETORO / (r.fx || fx()) : null;
+  return r[a] ?? null;
+}
+function flowsIn(a, from, to, fxr) { // (from, to] ; F = total, W = pondéré par la durée restante (Dietz modifié)
+  const t0 = +new Date(from), t1 = +new Date(to), L = t1 - t0 || 1;
+  return [...(S.excel.flows || []), ...(S.pf.flows || [])].filter(f => f.d > from && f.d <= to && (a === "TOTAL" || f.acct === a))
+    .reduce((s, f) => { const v = a === "TOTAL" && f.acct === "ETORO" ? f.amount / (fxr || fx()) : f.amount; s.F += v; s.W += v * (t1 - +new Date(f.d)) / L; return s; }, { F: 0, W: 0 });
+}
+function monthly(a) {
+  const pts = seriesAll().map(r => ({ d: r.d, v: valOf(r, a), fx: r.fx })).filter(r => r.v != null);
+  const byM = {};
+  for (const r of pts) byM[r.d.slice(0, 7)] = r;
+  const keys = Object.keys(byM).sort(), rows = [];
+  keys.forEach((k, i) => {
+    const end = byM[k];
+    if (i === 0) { rows.push({ m: k, v: end.v, r: null, f: 0 }); return; }
+    const start = byM[keys[i - 1]], { F, W } = flowsIn(a, start.d, end.d, end.fx);
+    const r = start.v + W > 0 ? (end.v - start.v - F) / (start.v + W) * 100 : null;
+    rows.push({ m: k, v: end.v, r, f: F, gain: end.v - start.v - F });
   });
+  return { pts, rows };
 }
-function render() {
-  renderSummary();
-  renderTabs();
-  const v = document.getElementById("view");
-  if (state.tab === "achat") renderAchat(v);
-  else if (state.tab === "vente") renderVente(v);
-  else renderPortefeuille(v);
+function yearly(rows) {
+  const y = {};
+  for (const r of rows) { const k = r.m.slice(0, 4); y[k] = y[k] || { y: k, prod: 1, n: 0, gain: 0, v: r.v }; if (r.r != null) { y[k].prod *= 1 + r.r / 100; y[k].n++; y[k].gain += r.gain || 0; } y[k].v = r.v; }
+  return Object.values(y).map(o => ({ y: o.y, r: o.n ? (o.prod - 1) * 100 : null, gain: o.gain, v: o.v })).sort((a, b) => b.y.localeCompare(a.y));
 }
 
-/* ============ Achat ============ */
-function renderAchat(root) {
-  root.innerHTML =
-    '<div class="panel">' +
-      field("Nom de l'action", "f_nom", "text", "ex. LVMH") +
-      field("Ticker (optionnel)", "f_ticker", "text", "ex. MC.PA") +
-      '<div class="grid2">' +
-        field("Nombre d'actions", "f_qte", "decimal", "10") +
-        selectDevise("f_dev") +
-      '</div>' +
-      '<div class="grid2">' +
-        field("Prix d'achat unitaire", "f_prix", "decimal", "100.00", "px_sym") +
-        field("Frais de l'ordre", "f_frais", "decimal", "0.00", "fr_sym") +
-      '</div>' +
-      field("Date d'achat", "f_date", "date", "") +
-      '<p class="hint" id="totLine" style="display:none"></p>' +
-      '<div id="amsg"></div>' +
-      '<button class="btn" id="saveAchat">' + I.check + " Valider et enregistrer l'achat</button>" +
-    "</div>";
-
-  // 'dev' doit être défini AVANT tout appel à syncSym/updateTot (sinon ReferenceError)
-  const dev = document.getElementById("f_dev");
-  document.getElementById("f_date").value = today();
-
-  function syncSym() {
-    const s = DEVISES[dev.value].symbole;
-    const a = document.getElementById("px_sym"), b = document.getElementById("fr_sym");
-    if (a) a.textContent = " (" + s + ")";
-    if (b) b.textContent = " (" + s + ")";
-    updateTot();
-  }
-  function updateTot() {
-    const q = num(val("f_qte")) || 0, px = num(val("f_prix")) || 0, fr = num(val("f_frais")) || 0;
-    const tot = q * px + fr;
-    const line = document.getElementById("totLine");
-    if (tot > 0) {
-      line.style.display = "";
-      line.innerHTML = 'Montant total débité : <span class="mono">' + fmtMoney(tot, dev.value) + "</span> (actions + frais)";
-    } else line.style.display = "none";
-  }
-
-  syncSym();
-  dev.addEventListener("change", syncSym);
-  ["f_qte", "f_prix", "f_frais"].forEach(id =>
-    document.getElementById(id).addEventListener("input", updateTot));
-  document.getElementById("saveAchat").addEventListener("click", submitAchat);
+/* ---------- graphiques SVG ---------- */
+function lineChart(pts, cur) {
+  if (pts.length < 2) return `<p class="note">La courbe apparaîtra après quelques relevés (le robot en enregistre un par jour ouvré).</p>`;
+  const W = 340, H = 150, P = 6, vs = pts.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), rg = mx - mn || 1;
+  const t0 = +new Date(pts[0].d), t1 = +new Date(pts[pts.length - 1].d), tr = t1 - t0 || 1;
+  const xy = p => [P + (+new Date(p.d) - t0) / tr * (W - 2 * P), P + (1 - (p.v - mn) / rg) * (H - 2 * P - 14)];
+  const d = pts.map((p, i) => (i ? "L" : "M") + xy(p).map(n => n.toFixed(1)).join(",")).join("");
+  const last = xy(pts[pts.length - 1]);
+  const area = d + `L${last[0].toFixed(1)},${H - 14}L${P},${H - 14}Z`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la valeur">
+    <path d="${area}" fill="var(--accent)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="var(--accent)"/>
+    <text x="${P}" y="${H - 2}" font-size="10" fill="var(--muted)">${esc(pts[0].d)}</text>
+    <text x="${W - P}" y="${H - 2}" font-size="10" fill="var(--muted)" text-anchor="end">${esc(money(mx, cur))} max</text></svg>`;
+}
+function barChart(rows) {
+  const r = rows.filter(x => x.r != null).slice(-12);
+  if (!r.length) return "";
+  const W = 340, H = 120, mid = 60, m = Math.max(...r.map(x => Math.abs(x.r)), 1), bw = (W - 10) / r.length;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="Rendements mensuels">
+    <line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>
+    ${r.map((x, i) => { const h = Math.abs(x.r) / m * (mid - 6), y = x.r >= 0 ? mid - h : mid;
+      return `<rect x="${5 + i * bw + 2}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="2" fill="${x.r >= 0 ? "var(--gain)" : "var(--loss)"}"/>
+      <text x="${5 + i * bw + bw / 2}" y="${H + 10}" font-size="9" text-anchor="middle" fill="var(--muted)">${MONTHS[+x.m.slice(5) - 1].slice(0, 3)}</text>`; }).join("")}</svg>`;
 }
 
-function submitAchat() {
-  const box = document.getElementById("amsg");
-  function err(m) { box.innerHTML = '<div class="msg err">' + esc(m) + "</div>"; }
-
-  const nom = val("f_nom").trim(), ticker = val("f_ticker").trim();
-  const qte = num(val("f_qte")), prix = num(val("f_prix")), frais = num(val("f_frais")) || 0;
-  const dev = val("f_dev"), date = val("f_date");
-
-  if (!nom) return err("Le nom de l'action est obligatoire.");
-  if (!qte || qte <= 0) return err("Le nombre d'actions doit être un nombre positif.");
-  if (!prix || prix <= 0) return err("Le prix d'achat doit être un nombre positif.");
-  if (frais < 0) return err("Les frais ne peuvent pas être négatifs.");
-
-  addPosition({ nom, ticker, quantite: qte, devise: dev, prixAchat: prix, fraisAchat: frais, dateAchat: date });
-  render(); // re-rend le formulaire (vidé) + les totaux
-  const nb = document.getElementById("amsg");
-  if (nb) nb.innerHTML = '<div class="msg ok">' + I.ok + " Achat enregistré : " + esc(qte + " " + nom) + " à " + fmtMoney(prix, dev) + ".</div>";
-}
-
-/* ============ Vente ============ */
-function renderVente(root) {
-  const open = state.positions.filter(p => remaining(p) > 0);
-  if (!open.length) {
-    root.innerHTML = '<div class="panel"><p class="empty">Aucune position ouverte. Enregistre d\'abord un achat.</p></div>';
-    return;
-  }
-  const opts = ['<option value="">Sélectionner une position…</option>'].concat(open.map(p =>
-    '<option value="' + p.id + '">' + esc(p.nom + " — " + remaining(p) + " action(s), achetées à " +
-      fmtMoney(p.prixAchat, p.devise || "EUR") + (p.fraisAchat ? " (+ frais)" : "") + " le " + p.dateAchat) + "</option>"
-  )).join("");
-
-  root.innerHTML =
-    '<div class="panel">' +
-      '<div class="field"><label>Action à vendre</label><select id="v_sel">' + opts + "</select></div>" +
-      '<div id="v_body"></div>' +
-      '<div id="vmsg"></div>' +
-      '<button class="btn" id="saveVente">' + I.check + " Valider et calculer la vente</button>" +
-    "</div>";
-
-  const sel = document.getElementById("v_sel");
-  sel.addEventListener("change", () => renderVenteBody(sel.value, open));
-  document.getElementById("saveVente").addEventListener("click", () => submitVente(open));
-}
-
-function renderVenteBody(id, open) {
-  const body = document.getElementById("v_body");
-  document.getElementById("vmsg").innerHTML = "";
-  const p = open.find(x => x.id === id);
-  if (!p) { body.innerHTML = ""; return; }
-  const dev = p.devise || "EUR", max = remaining(p), s = DEVISES[dev].symbole;
-  body.innerHTML =
-    '<p class="hint" style="margin:-4px 0 10px">Devise de cette ligne : <span class="mono">' + DEVISES[dev].label + "</span> (fixée par l'achat)</p>" +
-    '<div class="grid2">' +
-      field("Quantité vendue (max " + max + ")", "v_qte", "decimal", "5") +
-      field("Prix de vente unitaire (" + s + ")", "v_prix", "decimal", "110.00") +
-    "</div>" +
-    '<div class="grid2">' +
-      field("Frais de l'ordre (" + s + ")", "v_frais", "decimal", "0.00") +
-      field("Date de vente", "v_date", "date", "") +
-    "</div>";
-  document.getElementById("v_date").value = today();
-}
-
-function submitVente(open) {
-  const box = document.getElementById("vmsg");
-  function err(m) { box.innerHTML = '<div class="msg err">' + esc(m) + "</div>"; }
-
-  const id = val("v_sel");
-  const p = open.find(x => x.id === id);
-  if (!p) return err("Choisis une position à vendre.");
-  const max = remaining(p), dev = p.devise || "EUR";
-  const q = num(val("v_qte")), pv = num(val("v_prix")), fv = num(val("v_frais")) || 0;
-
-  if (!q || q <= 0) return err("Le nombre d'actions vendues doit être positif.");
-  if (q > max) return err("Tu ne possèdes que " + max + " action(s) disponible(s) sur cette ligne.");
-  if (!pv || pv <= 0) return err("Le prix de vente doit être positif.");
-  if (fv < 0) return err("Les frais ne peuvent pas être négatifs.");
-
-  const coutU = coutUnitaire(p);
-  const gain = (pv - coutU) * q - fv;
-  const rendementPct = (gain / (coutU * q)) * 100;
-  addVente(p.id, { quantite: q, prixVente: pv, fraisVente: fv, date: val("v_date"), gain, rendementPct });
-  render();
-  const nb = document.getElementById("vmsg");
-  if (nb) nb.innerHTML = '<div class="msg ok">' + I.ok + " Vente enregistrée : " + esc(q + " " + p.nom) +
-    " — gain de " + fmtMoney(gain, dev) + " (" + fmtPct(rendementPct) + ").</div>";
-}
-
-/* ============ Portefeuille ============ */
-const openGroups = {};
-function renderPortefeuille(root) {
-  if (!state.positions.length) {
-    root.innerHTML = '<div class="panel"><p class="empty">Ton portefeuille est vide. Enregistre un premier achat pour commencer.</p></div>';
-    return;
-  }
-  const groups = {};
-  for (const p of state.positions) {
-    const k = groupKey(p);
-    if (!groups[k]) groups[k] = { nom: p.nom, ticker: p.ticker, lots: [] };
-    groups[k].lots.push(p);
-  }
-
-  root.innerHTML = Object.keys(groups).map(k => {
-    const g = groups[k];
-    const dev = g.lots[0].devise || "EUR";
-    const totalAch = g.lots.reduce((s, p) => s + p.quantite, 0);
-    const totalRest = g.lots.reduce((s, p) => s + remaining(p), 0);
-    const valRest = g.lots.reduce((s, p) => s + remaining(p) * coutUnitaire(p), 0);
-    const gain = g.lots.reduce((s, p) => s + p.ventes.reduce((sv, v) => sv + v.gain, 0), 0);
-    const nbV = g.lots.reduce((s, p) => s + p.ventes.length, 0);
-    const isOpen = openGroups[k] !== false;
-
-    const lots = g.lots.map(p => {
-      const rest = remaining(p), gLot = p.ventes.reduce((s, v) => s + v.gain, 0), d = p.devise || "EUR";
-      const sales = p.ventes.length ? '<div class="sales">' + p.ventes.map(v =>
-        '<div class="sale"><span>' + I.up + " " + esc(v.date + " — " + v.quantite + " vendue(s) à ") + fmtMoney(v.prixVente, d) +
-        (v.fraisVente ? esc(" (frais ") + fmtMoney(v.fraisVente, d) + ")" : "") + '</span><span class="mono ' +
-        (v.gain >= 0 ? "gain pos" : "gain neg") + '">' + fmtMoney(v.gain, d) + " (" + fmtPct(v.rendementPct) + ")</span></div>"
-      ).join("") + "</div>" : "";
-
-      return '<div class="lot">' +
-        '<div class="lot-top"><div><span class="buy-tag">' + I.down + " Achat du " + esc(p.dateAchat) + "</span> — " +
-          esc(p.quantite + " action(s) à ") + fmtMoney(p.prixAchat, d) +
-          (p.fraisAchat ? " + " + fmtMoney(p.fraisAchat, d) + " de frais" : "") + "</div>" +
-          '<button class="del" data-del="' + p.id + '" aria-label="Supprimer">' + I.trash + "</button></div>" +
-        '<div class="lot-meta"><span>Restant : <span class="mono">' + rest + '</span> pour <span class="mono">' + fmtMoney(rest * coutUnitaire(p), d) + "</span></span>" +
-          (p.ventes.length ? '<span class="mono ' + (gLot >= 0 ? "gain pos" : "gain neg") + '">Réalisé : ' + fmtMoney(gLot, d) + "</span>" : "") +
-        "</div>" + sales + "</div>";
-    }).join("");
-
-    return '<div class="group">' +
-      '<button class="ghead" data-grp="' + esc(k) + '">' +
-        '<div><div class="name">' + esc(g.nom) + (g.ticker ? ' <span>(' + esc(g.ticker) + ")</span>" : "") + "</div>" +
-        '<div class="sub">Reste <span class="mono">' + totalRest + "</span> / " + totalAch + ' action(s) — valeur <span class="mono">' + fmtMoney(valRest, dev) + "</span></div></div>" +
-        '<div style="display:flex;align-items:center;gap:12px">' +
-          (nbV ? '<span class="mono gain ' + (gain >= 0 ? "pos" : "neg") + '">' + fmtMoney(gain, dev) + "</span>" : "") +
-          (isOpen ? I.chevU : I.chevD) + "</div>" +
-      "</button>" +
-      (isOpen ? '<div class="lots">' + lots + "</div>" : "") +
-    "</div>";
-  }).join("");
-
-  root.querySelectorAll("[data-grp]").forEach(b =>
-    b.addEventListener("click", () => { const k = b.dataset.grp; openGroups[k] = openGroups[k] === false ? true : false; renderPortefeuille(root); }));
-  root.querySelectorAll("[data-del]").forEach(b =>
-    b.addEventListener("click", () => {
-      if (confirm("Supprimer cet achat et son historique de ventes ?")) { deletePosition(b.dataset.del); render(); }
-    }));
-}
-
-/* ============ Settings sheet ============ */
-function openSettings() {
-  const sheet = document.getElementById("sheet");
-  sheet.innerHTML =
-    "<h2>Réglages</h2>" +
-    '<p class="hint">Tout est stocké localement sur ce téléphone.</p>' +
-
-    '<div class="section-lbl">Sauvegarde des données</div>' +
-    '<div class="row2">' +
-      '<button class="btn ghost" id="exportBtn">Exporter (JSON)</button>' +
-      '<button class="btn ghost" id="importBtn">Importer (JSON)</button>' +
-    "</div>" +
-    '<input type="file" accept="application/json,.json" id="importFile" style="display:none" />' +
-    '<p class="hint">Exporte régulièrement : le navigateur peut purger le stockage local si l\'app n\'est pas ouverte pendant plusieurs jours.</p>' +
-
-    '<div class="section-lbl">Fermer</div>' +
-    '<button class="btn ghost" id="closeSheet">Fermer les réglages</button>';
-
-  document.getElementById("exportBtn").addEventListener("click", exportJSON);
-  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
-  document.getElementById("importFile").addEventListener("change", importJSON);
-  document.getElementById("closeSheet").addEventListener("click", closeSettings);
-
-  document.getElementById("backdrop").classList.add("open");
-}
-function closeSettings() { document.getElementById("backdrop").classList.remove("open"); }
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state.positions, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "carnet-bourse-" + today() + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
-function importJSON(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const data = JSON.parse(r.result);
-      if (!Array.isArray(data)) throw new Error("format");
-      const ok = data.every(p => p && typeof p.nom === "string" && typeof p.quantite === "number" && Array.isArray(p.ventes));
-      if (!ok) throw new Error("champs");
-      if (confirm("Remplacer les " + state.positions.length + " ligne(s) actuelle(s) par les " + data.length + " ligne(s) du fichier ?")) {
-        state.positions = data.map(p => Object.assign({ id: p.id || uid(), ventes: p.ventes || [] }, p));
-        savePositions();
-        closeSettings();
-        render();
-      }
-    } catch (err) {
-      alert("Fichier invalide : ce n'est pas un export de carnet de bourse.");
+/* ---------- Markdown minimal ---------- */
+function md(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  let html = "", i = 0;
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      html += `<div class="tscroll"><table>${body.map((r, k) => `<tr>${cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("")}</tr>`).join("")}</table></div>`;
+      continue;
     }
-    e.target.value = "";
-  };
-  r.readAsText(file);
+    if (/^\s*[-*•]\s+/.test(l)) {
+      let items = ""; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items += `<li>${inline(lines[i++].replace(/^\s*[-*•]\s+/, ""))}</li>`;
+      html += `<ul>${items}</ul>`; continue;
+    }
+    const h = l.match(/^(#{1,4})\s+(.*)/);
+    if (h) html += `<h${Math.min(h[1].length, 3)}>${inline(h[2])}</h${Math.min(h[1].length, 3)}>`;
+    else if (/^\s*(-{3,}|_{3,})\s*$/.test(l)) html += "<hr>";
+    else if (l.trim()) html += `<p>${inline(l)}</p>`;
+    i++;
+  }
+  return html;
+}
+function splitLevels(text) {
+  const m = [...String(text || "").matchAll(/```json\s*([\s\S]*?)```/g)];
+  if (!m.length) return { text, levels: null };
+  let levels = null; try { levels = JSON.parse(m[m.length - 1][1]).levels || null; } catch {}
+  return { text: text.replace(m[m.length - 1][0], "").trim(), levels };
 }
 
-/* ============ UI builders ============ */
-function field(label, id, type, ph, symSpanId) {
-  const it = type === "decimal" ? "text" : type;
-  const inputmode = type === "decimal" ? ' inputmode="decimal"' : "";
-  const symSpan = symSpanId ? '<span id="' + symSpanId + '"></span>' : "";
-  return '<div class="field"><label>' + esc(label) + symSpan + '</label>' +
-    '<input id="' + id + '" type="' + it + '"' + inputmode + ' placeholder="' + esc(ph) + '" /></div>';
+/* ---------- rendu : en-tête ---------- */
+function renderHero() {
+  const t = totalEUR();
+  $("#hTotal").textContent = money(t.total, "EUR");
+  const dPct = t.total - t.day ? t.day / (t.total - t.day) * 100 : 0;
+  $("#hDay").innerHTML = `<span class="${cls(t.day)}">${esc(signed(t.day, "EUR"))} (${esc(pct(dPct, 2))})</span> <span style="color:var(--hero-muted);font-weight:500">aujourd'hui · cours ${esc(fmtDate(S.prices.updated))}</span>`;
+  const g = S.pf.goal || EMPTY_PF.goal;
+  const prog = Math.max(0, Math.min(1, (t.total - g.start) / (g.target - g.start)));
+  const y0 = new Date(g.startDate), now = new Date(), yrs = Math.max(0, (now - y0) / 3.156e10);
+  const plan = g.start * Math.pow(g.target / g.start, Math.min(yrs, g.years) / g.years);
+  const planPos = Math.max(0, Math.min(1, (plan - g.start) / (g.target - g.start)));
+  const left = Math.max(0.1, g.years - yrs), need = (Math.pow(g.target / t.total, 1 / left) - 1) * 100;
+  $("#track").innerHTML = `<div class="track-bar" aria-label="Progression vers l'objectif"><div class="track-fill" style="width:${(prog * 100).toFixed(1)}%"></div><div class="track-plan" style="left:${(planPos * 100).toFixed(1)}%" title="Trajectoire prévue"></div></div>
+    <div class="track-legend"><span>Objectif <b>${esc(money(g.target, "EUR"))}</b></span><span>Trajectoire du jour <b>${esc(money(plan, "EUR"))}</b></span><span>Rendement requis <b>${esc(pct(need, 0))}/an</b></span></div>`;
+  $("#hSplit").innerHTML = `<span><i class="dot" style="background:var(--pea)"></i>PEA <b>${esc(money(t.p.total, "EUR"))}</b></span><span><i class="dot" style="background:var(--etoro)"></i>eToro <b>${esc(money(t.e.total, "USD"))}</b></span>`;
 }
-function selectDevise(id) {
-  const opts = Object.keys(DEVISES).map(c => '<option value="' + c + '">' + esc(DEVISES[c].label) + "</option>").join("");
-  return '<div class="field"><label>Devise</label><select id="' + id + '">' + opts + "</select></div>";
-}
-function val(id) { const e = document.getElementById(id); return e ? e.value : ""; }
 
-/* ============ Boot ============ */
-loadState();
-document.querySelectorAll("#tabs button").forEach(b =>
-  b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
-document.getElementById("gearBtn").addEventListener("click", openSettings);
-document.getElementById("backdrop").addEventListener("click", e => { if (e.target.id === "backdrop") closeSettings(); });
-render();
+function acctSeg(cur, attr, withTotal) {
+  const opts = [["PEA", "PEA"], ["ETORO", "eToro"]]; if (withTotal) opts.push(["TOTAL", "Total €"]);
+  return `<div class="seg" role="group">${opts.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+}
+
+/* ---------- onglet Positions ---------- */
+function renderPos() {
+  const a = S.acct, A = accM(a), c = A.cur;
+  const dirty = S.pf.dirty ? `<div class="banner">Modifications non envoyées sur GitHub : le robot d'alertes utilise encore l'ancienne version. <button class="btn" data-act="sync" type="button" style="margin-left:6px">Envoyer</button></div>` : "";
+  const stale = S.prices.updated && (Date.now() - new Date(S.prices.updated)) > 36e5 * 26 ? `<div class="banner">Cours datés du ${esc(fmtDate(S.prices.updated))}. Vérifie que le robot GitHub tourne (onglet Actions du dépôt).</div>` : (!S.prices.updated ? `<div class="banner">Aucun cours en ligne pour l'instant : le robot GitHub n'a pas encore tourné. Les valeurs affichées sont celles saisies.</div>` : "");
+  return `${acctSeg(a, "acct")}${dirty}${stale}
+  <section class="panel"><div class="kpis">
+    <div class="kpi"><div class="k">Valeur</div><div class="v">${esc(money(A.total, c))}</div></div>
+    <div class="kpi"><div class="k">Plus-value latente</div><div class="v ${cls(A.pl)}">${esc(signed(A.pl, c))}</div></div>
+    <div class="kpi"><div class="k">Aujourd'hui</div><div class="v ${cls(A.day)}">${esc(pct(A.dayPct, 2))}</div></div>
+  </div><p class="note">Liquidités ${esc(money(A.cash, c, 2))} · ${esc(nf(0).format(A.total ? A.cash / A.total * 100 : 0))} % du compte</p></section>
+  <section class="panel">${A.ps.length ? A.ps.map(({ p, m, w }) => {
+    const sg = signals(p, m, w).filter(s => s.s > 0);
+    return `<button class="row" type="button" data-edit="${esc(p.id)}">
+      <div><div class="name">${esc(p.name)}</div><div class="sub">${esc(p.ticker || "ticker ?")}${p.qty > 0 ? ` · ${esc(nf(p.qty % 1 ? 3 : 0).format(p.qty))} × ${esc(m.price != null ? nf(2).format(m.price) : "?")} ${esc(CUR[p.currency] || "")}` : " · à compléter"}${m.dayPct != null ? ` · <span class="${cls(m.dayPct)}">${esc(pct(m.dayPct, 2))}</span>` : ""}</div></div>
+      <div><div class="val">${esc(money(m.value, c))}</div><div class="pl ${cls(m.pl)}">${esc(pct(m.plPct))}</div></div>
+      <div class="weight"><i style="width:${Math.min(100, w).toFixed(1)}%"></i></div>
+      ${sg.length ? `<div class="chips">${sg.map(s => `<span class="chip ${s.t}">${esc(s.text)}</span>`).join("")}</div>` : ""}
+    </button>`; }).join("") : `<p class="muted">Aucune ligne sur ce compte. Ajoute ta première position.</p>`}</section>
+  <div class="btns"><button class="btn primary" data-act="add" type="button">Ajouter une ligne</button><button class="btn" data-act="cash" type="button">Modifier les liquidités</button></div>`;
+}
+
+/* ---------- onglet Rendement ---------- */
+function renderPerf() {
+  const a = S.perfAcct, cur = a === "ETORO" ? "USD" : "EUR", { pts, rows } = monthly(a), ys = yearly(rows);
+  const flows = (S.pf.flows || []).slice().sort((x, y) => y.d.localeCompare(x.d));
+  return `${acctSeg(a, "perf", true)}
+  <section class="panel">${lineChart(pts, cur)}</section>
+  <h2>Par année</h2>
+  <section class="panel tscroll"><table><tr><th>Année</th><th>Rendement</th><th>Gain hors versements</th><th>Valeur fin</th></tr>
+    ${ys.map(y => `<tr><td>${esc(y.y)}</td><td class="${cls(y.r)}">${esc(pct(y.r))}</td><td class="${cls(y.gain)}">${esc(signed(y.gain, cur))}</td><td>${esc(money(y.v, cur))}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Pas encore de données</td></tr>`}
+  </table></section>
+  <h2>Par mois</h2>
+  <section class="panel">${barChart(rows)}<div class="tscroll"><table><tr><th>Mois</th><th>Rendement</th><th>Versements</th><th>Valeur fin</th></tr>
+    ${rows.slice().reverse().map(r => `<tr><td>${esc(MONTHS[+r.m.slice(5) - 1] + " " + r.m.slice(0, 4))}</td><td class="${cls(r.r)}">${esc(pct(r.r))}</td><td>${r.f ? esc(signed(r.f, cur)) : "—"}</td><td>${esc(money(r.v, cur))}</td></tr>`).join("")}
+  </table></div><p class="note">Rendement calculé hors versements (méthode Dietz modifiée), pour mesurer ta performance de gestion et non tes apports.</p></section>
+  <h2>Versements et retraits</h2>
+  <section class="panel">${flows.length ? `<table><tr><th>Date</th><th>Compte</th><th>Montant</th><th></th></tr>${flows.map(f => `<tr><td>${esc(f.d)}</td><td>${esc(S.pf.accounts[f.acct]?.label)}</td><td class="${cls(f.amount)}">${esc(signed(f.amount, accCur(f.acct)))}</td><td><button class="btn" style="padding:3px 8px" data-delflow="${esc(f.id)}" type="button" aria-label="Supprimer">✕</button></td></tr>`).join("")}</table>` : `<p class="muted small">Enregistre chaque versement (positif) ou retrait (négatif) pour que le rendement ne compte pas tes apports comme de la performance.</p>`}
+    <div class="btns"><button class="btn primary" data-act="flow" type="button">Ajouter un versement</button><button class="btn" data-act="snap" type="button">Ajouter un relevé passé</button></div>
+    <p class="note">${S.excel.flows?.length ? `${S.excel.flows.length} versements et ${S.excel.history.length} relevés mensuels repris de ton fichier Excel (juil. 2023 à sept. 2026). ` : ""}Un relevé passé (valeur d'un compte à une date) complète l'historique.</p></section>`;
+}
+
+/* ---------- onglet Conseil ---------- */
+function regime() {
+  const m = S.prices.macro || {}, vix = m["^VIX"]?.price, brent = m["BZ=F"]?.price, us10 = m["^TNX"]?.price;
+  if (vix == null) return { label: "Données macro indisponibles", tone: "var(--muted)", text: "Le robot n'a pas encore relevé les indicateurs de marché." };
+  const pts = [];
+  if (vix >= 25) pts.push("volatilité élevée"); else if (vix >= 18) pts.push("volatilité modérée"); else pts.push("volatilité basse");
+  if (brent >= 100) pts.push("pétrole sous tension");
+  if (us10 >= 4.5) pts.push("taux longs élevés");
+  const risk = (vix >= 25) + (brent >= 100) + (us10 >= 4.5);
+  return risk >= 2 ? { label: "Prudence", tone: "var(--loss)", text: `Contexte défensif (${pts.join(", ")}). Privilégier les achats par paliers et garder du cash.` }
+       : risk === 1 ? { label: "Vigilance", tone: "var(--warn)", text: `Un signal de tension (${pts.join(", ")}). Exécuter les ordres prévus sans en ajouter.` }
+       : { label: "Favorable", tone: "var(--gain)", text: `Marché calme (${pts.join(", ")}). Les renforts sur repli sont pertinents.` };
+}
+function renderConseil() {
+  const r = regime(), m = S.prices.macro || {};
+  const tiles = Object.entries(m).map(([k, q]) => `<div class="tile"><div class="k">${esc(q.label || k)}</div><div class="v">${esc(nf(k === "EURUSD=X" ? 4 : 2).format(q.price))}</div><div class="c ${cls(q.chg)}">${esc(pct(q.chg, 2))}</div></div>`).join("");
+  const sigs = [];
+  for (const a of ["PEA", "ETORO"]) for (const x of accM(a).ps) for (const s of signals(x.p, x.m, x.w)) if (s.s > 0) sigs.push({ a, p: x.p, s });
+  sigs.sort((x, y) => y.s.s - x.s.s);
+  const color = { buy: "var(--gain)", tp: "var(--accent)", warn: "var(--warn)", stop: "var(--loss)" };
+  const local = S.comiteLocal, bot = S.comiteBot;
+  const shown = local;
+  const parts = shown ? splitLevels(shown.text) : null;
+  const botParts = bot ? splitLevels(bot) : null;
+  const hasKey = !!S.settings.apiKey;
+  return `<section class="panel"><div class="regime" style="color:${r.tone}">Régime de marché : ${esc(r.label)}</div><p class="small" style="margin:6px 0 10px">${esc(r.text)}</p>
+    ${tiles ? `<div class="tiles">${tiles}</div>` : ""}</section>
+  <h2>Signaux sur tes lignes</h2>
+  <section class="panel">${sigs.length ? sigs.map(x => `<div class="sig"><span class="bar" style="background:${color[x.s.t]}"></span><div><div><b>${esc(x.p.name)}</b> <span class="muted small">${esc(S.pf.accounts[x.a].label)}</span></div><div class="small">${esc(x.s.text)}</div></div></div>`).join("") : `<p class="muted small">Aucun niveau d'achat ou de prise de bénéfices atteint. Aucun mouvement imposé.</p>`}</section>
+  <h2>Comité d'investissement</h2>
+  <section class="panel">
+    <p class="small" style="margin-top:0">Analyse complète de tes deux comptes avec l'actualité du jour (Fed, BCE, résultats, géopolitique) et ta structure de comité. Elle propose aussi des niveaux d'alerte que tu peux appliquer en un geste.</p>
+    <div class="btns" style="margin-top:4px"><button class="btn primary" data-act="comite" type="button" ${S.busy || !hasKey ? "disabled" : ""}>${S.busy ? "Analyse en cours…" : "Lancer le comité"}</button></div>
+    ${!hasKey ? `<p class="note">Ajoute ta clé API Anthropic dans Réglages pour lancer le comité depuis l'app. Le robot GitHub peut aussi le lancer chaque lundi.</p>` : `<p class="note">Compte 1 à 3 minutes et quelques centimes de crédit API par analyse.</p>`}
+    <div id="comiteLive" class="md"></div>
+  </section>
+  ${parts ? `<section class="panel md"><p class="note" style="margin-top:0">Comité lancé depuis l'app le ${esc(fmtDate(shown.date))}</p>${md(parts.text)}${parts.levels ? `<div class="btns"><button class="btn primary" data-act="apply" data-src="local" type="button">Appliquer ces niveaux aux alertes</button></div>` : ""}</section>` : ""}
+  ${botParts ? `<section class="panel md"><p class="note" style="margin-top:0">Comité hebdo du robot</p>${md(botParts.text)}${botParts.levels ? `<div class="btns"><button class="btn" data-act="apply" data-src="bot" type="button">Appliquer ces niveaux aux alertes</button></div>` : ""}</section>` : ""}
+  <p class="note">Aide à la décision, pas un conseil en investissement réglementé. Les cours peuvent avoir jusqu'à 30 minutes de retard.</p>`;
+}
+
+/* ---------- onglet Alertes ---------- */
+function renderAlertes() {
+  const lv = S.pf.positions.filter(p => (p.buy || []).length || (p.tp || []).length || p.stop);
+  const ev = (S.pf.events || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  return `<section class="panel"><h3 style="margin-top:0">Notifications sur ton téléphone</h3>
+    <p class="small">Le robot GitHub vérifie les cours toutes les 30 minutes en semaine et t'envoie une notification via l'app <b>ntfy</b> quand un niveau est franchi, qu'un titre bouge fortement, que le marché se tend (VIX, pétrole) ou la veille d'un événement.</p>
+    <label class="field"><span>Nom de ton canal ntfy (le même que le secret NTFY_TOPIC sur GitHub)</span><input id="ntfyTopic" value="${esc(S.settings.ntfyTopic || "")}" placeholder="ex. bourse-sub80-7k3q"></label>
+    <div class="btns"><button class="btn" data-act="ntfytest" type="button">Envoyer une notification test</button></div></section>
+  <h2>Niveaux surveillés</h2>
+  <section class="panel tscroll"><table><tr><th>Ligne</th><th>Achats</th><th>Allègements</th><th>Thèse cassée</th></tr>
+    ${lv.map(p => `<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(S.pf.accounts[p.account].label)}</span></td><td>${esc((p.buy || []).map(b => `${b.price} → ${b.amount}`).join("\n")).replace(/\n/g, "<br>") || "—"}</td><td>${esc((p.tp || []).map(t => `${t.price} → ${t.pct} %`).join("\n")).replace(/\n/g, "<br>") || "—"}</td><td>${p.stop ?? "—"}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Aucun niveau. Touche une ligne dans Positions pour en ajouter, ou applique ceux du comité.</td></tr>`}
+  </table></section>
+  <h2>Seuils de marché</h2>
+  <section class="panel"><div class="grid2">
+    <label class="field"><span>Mouvement d'un titre (± % jour)</span><input id="setMove" inputmode="decimal" value="${esc(S.pf.settings?.dailyMovePct ?? 4)}"></label>
+    <label class="field"><span>VIX au-dessus de</span><input id="setVix" inputmode="decimal" value="${esc(S.pf.settings?.vixAlert ?? 25)}"></label>
+    <label class="field"><span>Brent au-dessus de ($)</span><input id="setBrent" inputmode="decimal" value="${esc(S.pf.settings?.brentAlert ?? 110)}"></label>
+    <label class="field"><span>Baisse S&amp;P 500 / CAC (% jour)</span><input id="setDrop" inputmode="decimal" value="${esc(S.pf.settings?.indexDropPct ?? 2.5)}"></label>
+  </div><div class="btns"><button class="btn" data-act="saveThresholds" type="button">Enregistrer les seuils</button></div></section>
+  <h2>Agenda</h2>
+  <section class="panel">${ev.length ? `<table>${ev.map(e => `<tr><td>${esc(e.date)}</td><td style="text-align:left;white-space:normal">${esc(e.label)}</td><td><button class="btn" style="padding:3px 8px" data-delevent="${esc(e.date + "|" + e.label)}" type="button" aria-label="Supprimer">✕</button></td></tr>`).join("")}</table>` : `<p class="muted small">Ajoute les dates clés (Fed, BCE, résultats) : tu seras prévenu la veille.</p>`}
+    <div class="grid2"><label class="field"><span>Date</span><input id="evDate" type="date"></label><label class="field"><span>Événement</span><input id="evLabel" placeholder="Résultats Nvidia"></label></div>
+    <div class="btns"><button class="btn primary" data-act="addEvent" type="button">Ajouter</button></div></section>`;
+}
+
+/* ---------- onglet Réglages ---------- */
+function renderReglages() {
+  const s = S.settings, g = S.pf.goal || EMPTY_PF.goal;
+  return `<section class="panel"><h3 style="margin-top:0">Objectif</h3><div class="grid2">
+    <label class="field"><span>Capital de départ (€)</span><input id="gStart" inputmode="decimal" value="${esc(g.start)}"></label>
+    <label class="field"><span>Objectif (€)</span><input id="gTarget" inputmode="decimal" value="${esc(g.target)}"></label>
+    <label class="field"><span>Date de départ</span><input id="gDate" type="date" value="${esc(g.startDate)}"></label>
+    <label class="field"><span>Durée (années)</span><input id="gYears" inputmode="decimal" value="${esc(g.years)}"></label></div>
+    <div class="btns"><button class="btn" data-act="saveGoal" type="button">Enregistrer l'objectif</button></div></section>
+  <section class="panel"><h3 style="margin-top:0">Synchronisation GitHub</h3>
+    <p class="small">Tes modifications (lignes, niveaux, versements) sont gardées sur ce téléphone, puis envoyées dans <code>portfolio.json</code> pour que le robot d'alertes les utilise.</p>
+    <div class="grid2"><label class="field"><span>Utilisateur</span><input id="ghOwner" value="${esc(s.ghOwner)}"></label><label class="field"><span>Dépôt</span><input id="ghRepo" value="${esc(s.ghRepo)}"></label></div>
+    <label class="field"><span>Jeton GitHub (accès « Contents : read and write » sur ce dépôt uniquement)</span><input id="ghToken" type="password" value="${esc(s.ghToken || "")}" autocomplete="off"></label>
+    <div class="btns"><button class="btn primary" data-act="sync" type="button">Envoyer sur GitHub</button><button class="btn" data-act="reload" type="button">Recharger la version GitHub</button></div></section>
+  <section class="panel"><h3 style="margin-top:0">Comité IA</h3>
+    <label class="field"><span>Clé API Anthropic (console.anthropic.com), stockée uniquement sur cet appareil</span><input id="apiKey" type="password" value="${esc(s.apiKey || "")}" autocomplete="off"></label>
+    <label class="field"><span>Modèle</span><select id="model">${["claude-sonnet-5-5", "claude-opus-5-5"].map(m => `<option ${s.model === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <p class="note">Sonnet suffit pour un comité hebdo ; Opus pousse l'analyse plus loin, pour un coût plus élevé.</p>
+    <div class="btns"><button class="btn" data-act="saveKeys" type="button">Enregistrer</button></div></section>
+  <section class="panel"><h3 style="margin-top:0">Sauvegarde</h3>
+    <div class="btns" style="margin-top:0"><button class="btn" data-act="export" type="button">Télécharger portfolio.json</button><label class="btn">Importer un fichier<input id="importFile" type="file" accept=".json,application/json" hidden></label></div>
+    <p class="note">Thème : suit le réglage du téléphone. <button class="btn" style="padding:3px 8px" data-act="theme" type="button">Basculer clair/sombre</button></p></section>`;
+}
+
+/* ---------- formulaire position ---------- */
+const lvlStr = (arr, k) => (arr || []).map(x => `${x.price}:${x[k]}`).join("; ");
+const parseLvl = (s, k) => String(s || "").split(/[;\n]/).map(x => x.split(":").map(num)).filter(([a, b]) => a != null && b != null).map(([a, b]) => ({ price: a, [k]: b }));
+function openEdit(id) {
+  const p = id ? S.pf.positions.find(x => x.id === id) : { id: "", account: S.acct, ticker: "", name: "", currency: S.acct === "PEA" ? "EUR" : "USD", qty: 0, pru: 0, buy: [], tp: [], stop: null, thesis: "" };
+  if (!p) return;
+  $("#dlgBody").innerHTML = `<h3 style="margin-top:0">${id ? "Modifier la ligne" : "Nouvelle ligne"}</h3>
+    <div class="grid2">
+      <label class="field"><span>Nom</span><input id="fName" value="${esc(p.name)}"></label>
+      <label class="field"><span>Ticker Yahoo (ex. ENGI.PA, NVDA)</span><input id="fTicker" value="${esc(p.ticker)}" autocapitalize="characters"></label>
+      <label class="field"><span>Compte</span><select id="fAcct"><option value="PEA" ${p.account === "PEA" ? "selected" : ""}>PEA</option><option value="ETORO" ${p.account === "ETORO" ? "selected" : ""}>eToro</option></select></label>
+      <label class="field"><span>Devise du titre</span><select id="fCur"><option ${p.currency === "EUR" ? "selected" : ""}>EUR</option><option ${p.currency === "USD" ? "selected" : ""}>USD</option></select></label>
+      <label class="field"><span>Quantité</span><input id="fQty" inputmode="decimal" value="${esc(p.qty || "")}"></label>
+      <label class="field"><span>Prix de revient unitaire</span><input id="fPru" inputmode="decimal" value="${esc(p.pru || "")}"></label>
+    </div>
+    <label class="field"><span>Ordres d'achat — prix:montant ; prix:montant</span><input id="fBuy" value="${esc(lvlStr(p.buy, "amount"))}" placeholder="350:1500; 320:2000"></label>
+    <label class="field"><span>Allègements — prix:% de la ligne</span><input id="fTp" value="${esc(lvlStr(p.tp, "pct"))}" placeholder="480:20; 533:25"></label>
+    <label class="field"><span>Thèse cassée sous (prix)</span><input id="fStop" inputmode="decimal" value="${esc(p.stop ?? "")}"></label>
+    <label class="field"><span>Thèse d'investissement</span><textarea id="fThesis" rows="2">${esc(p.thesis)}</textarea></label>
+    ${p.fallbackValue && !(p.qty > 0) ? `<p class="note">Valeur provisoire utilisée : ${esc(money(p.fallbackValue, accCur(p.account), 2))}. Renseigne quantité et PRU pour passer en cours live.</p>` : ""}
+    <div class="btns"><button class="btn primary" data-act="savePos" data-id="${esc(p.id)}" type="button">Enregistrer</button><button class="btn" data-act="close" type="button">Annuler</button>${id ? `<button class="btn" data-act="delPos" data-id="${esc(p.id)}" type="button" style="margin-left:auto;color:var(--loss)">Supprimer</button>` : ""}</div>`;
+  $("#dlg").showModal();
+}
+function formDialog(title, fields, onSave) {
+  $("#dlgBody").innerHTML = `<h3 style="margin-top:0">${esc(title)}</h3>${fields.map(f => `<label class="field"><span>${esc(f.label)}</span>${f.options ? `<select id="${f.id}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<input id="${f.id}" type="${f.type || "text"}" ${f.type === "number" ? 'inputmode="decimal"' : ""} value="${esc(f.value ?? "")}">`}</label>`).join("")}
+    <div class="btns"><button class="btn primary" id="fOk" type="button">Enregistrer</button><button class="btn" data-act="close" type="button">Annuler</button></div>`;
+  $("#fOk").onclick = () => { if (onSave() !== false) { $("#dlg").close(); render(); } };
+  $("#dlg").showModal();
+}
+
+/* ---------- actions ---------- */
+async function syncGitHub() {
+  const { ghToken, ghOwner, ghRepo, ghBranch = "main" } = S.settings;
+  if (!ghToken) { toast("Ajoute ton jeton GitHub dans Réglages."); S.tab = "reglages"; render(); return; }
+  const url = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}/contents/portfolio.json`;
+  const headers = { Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github+json" };
+  try {
+    let sha; const g = await fetch(url + "?ref=" + encodeURIComponent(ghBranch), { headers });
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error("lecture " + g.status);
+    const clean = Object.assign({}, S.pf); delete clean.dirty;
+    const bytes = new TextEncoder().encode(JSON.stringify(clean, null, 2));
+    let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+    const r = await fetch(url, { method: "PUT", headers, body: JSON.stringify({ message: "Mise à jour du portefeuille depuis l'app", content: btoa(bin), branch: ghBranch, sha }) });
+    if (!r.ok) throw new Error("écriture " + r.status);
+    S.pf.dirty = false; savePf(false); toast("Envoyé sur GitHub. Le robot utilisera ces niveaux."); render();
+  } catch (e) { toast("Échec de l'envoi (" + e.message + "). Vérifie le jeton et le nom du dépôt."); }
+}
+
+function buildComiteMessage() {
+  const lines = [];
+  for (const a of ["PEA", "ETORO"]) {
+    const A = accM(a), info = S.pf.accounts[a];
+    lines.push(`\n### Compte ${info.label} (devise ${A.cur}) — valeur ${A.total.toFixed(0)}, liquidités ${A.cash.toFixed(2)}`);
+    for (const { p, m, w } of A.ps) lines.push(JSON.stringify({ ticker: p.ticker, nom: p.name, devise: p.currency, quantite: p.qty || null, cours: m.price, var_jour: m.dayPct, plus_haut_1an: m.q?.high52, plus_bas_1an: m.q?.low52, valeur: Math.round(m.value), poids_pct: +w.toFixed(1), niveaux_achat: p.buy, allegements: p.tp, these_cassee_sous: p.stop, these: p.thesis }));
+  }
+  const mac = Object.values(S.prices.macro || {}).map(q => `${q.label} ${q.price} (${q.chg > 0 ? "+" : ""}${q.chg} %)`).join("; ");
+  const g = S.pf.goal;
+  return `Date : ${today()}. EUR/USD ${fx()}.\nObjectif : ${g.start} € → ${g.target} € en ${g.years} ans depuis ${g.startDate}. Patrimoine actuel ${totalEUR().total.toFixed(0)} €.\nMarchés (relevé automatique) : ${mac || "indisponible"}\nPortefeuille :${lines.join("\n")}\n\nRends le comité d'investissement.`;
+}
+async function runComite() {
+  if (!S.settings.apiKey) return;
+  if (!S.prompt) { try { S.prompt = await getText("prompt_comite.md"); } catch { toast("prompt_comite.md introuvable dans le dépôt."); return; } }
+  S.busy = true; render();
+  const messages = [{ role: "user", content: buildComiteMessage() }];
+  let text = "";
+  try {
+    for (let k = 0; k < 4; k++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": S.settings.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: S.settings.model || "claude-sonnet-5-5", max_tokens: 8000, system: S.prompt, messages, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 8 }] }) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error?.message || r.status);
+      text += data.content.filter(b => b.type === "text").map(b => b.text).join("");
+      if (data.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: data.content });
+    }
+    S.comiteLocal = { date: new Date().toISOString(), text }; LS.set("bourse.comite", S.comiteLocal);
+    toast("Comité terminé.");
+  } catch (e) { toast("Le comité a échoué : " + e.message); }
+  S.busy = false; render();
+}
+function applyLevels(src) {
+  const text = src === "bot" ? S.comiteBot : S.comiteLocal?.text;
+  const { levels } = splitLevels(text);
+  if (!levels) return;
+  let n = 0;
+  for (const L of levels) {
+    const p = S.pf.positions.find(x => x.ticker && x.ticker.toUpperCase() === String(L.ticker || "").toUpperCase());
+    if (!p) continue;
+    if (Array.isArray(L.buy)) p.buy = L.buy.filter(b => b.price > 0).map(b => ({ price: +b.price, amount: +b.amount || 0 }));
+    if (Array.isArray(L.tp)) p.tp = L.tp.filter(t => t.price > 0).map(t => ({ price: +t.price, pct: +t.pct || 0 }));
+    if ("stop" in L) p.stop = L.stop > 0 ? +L.stop : null;
+    n++;
+  }
+  savePf(); toast(`${n} lignes mises à jour. Pense à les envoyer sur GitHub.`); render();
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button, [data-edit]"); if (!t) return;
+  if (t.dataset.tab) { S.tab = t.dataset.tab; LS.set("bourse.tab", S.tab); render(); scrollTo(0, 0); return; }
+  if (t.dataset.acct) { S.acct = t.dataset.acct; LS.set("bourse.acct", S.acct); render(); return; }
+  if (t.dataset.perf) { S.perfAcct = t.dataset.perf; render(); return; }
+  if (t.dataset.edit) { openEdit(t.dataset.edit); return; }
+  if (t.dataset.delflow) { S.pf.flows = S.pf.flows.filter(f => f.id !== t.dataset.delflow); savePf(); render(); return; }
+  if (t.dataset.delevent) { const [d, ...l] = t.dataset.delevent.split("|"); S.pf.events = S.pf.events.filter(x => !(x.date === d && x.label === l.join("|"))); savePf(); render(); return; }
+  const act = t.dataset.act; if (!act) return;
+  switch (act) {
+    case "close": $("#dlg").close(); break;
+    case "add": openEdit(null); break;
+    case "savePos": {
+      const id = t.dataset.id || "x" + Date.now().toString(36);
+      let p = S.pf.positions.find(x => x.id === id); const isNew = !p; p = p || { id };
+      const qty = num($("#fQty").value) || 0;
+      Object.assign(p, { name: $("#fName").value.trim() || $("#fTicker").value.trim(), ticker: $("#fTicker").value.trim().toUpperCase(), account: $("#fAcct").value, currency: $("#fCur").value,
+        qty, pru: num($("#fPru").value) || 0, buy: parseLvl($("#fBuy").value, "amount"), tp: parseLvl($("#fTp").value, "pct"), stop: num($("#fStop").value), thesis: $("#fThesis").value.trim() });
+      if (qty > 0) { delete p.fallbackValue; delete p.fallbackCost; }
+      if (isNew) S.pf.positions.push(p);
+      savePf(); $("#dlg").close(); render(); break;
+    }
+    case "delPos": if (confirm("Supprimer cette ligne ?")) { S.pf.positions = S.pf.positions.filter(x => x.id !== t.dataset.id); savePf(); $("#dlg").close(); render(); } break;
+    case "cash": formDialog(`Liquidités ${S.pf.accounts[S.acct].label}`, [{ id: "fCash", label: `Montant (${accCur(S.acct)})`, type: "number", value: S.pf.accounts[S.acct].cash }],
+      () => { const v = num($("#fCash").value); if (v == null) return false; S.pf.accounts[S.acct].cash = v; savePf(); }); break;
+    case "flow": formDialog("Versement ou retrait", [
+      { id: "fA", label: "Compte", options: [["PEA", "PEA (€)"], ["ETORO", "eToro ($)"]], value: S.perfAcct === "ETORO" ? "ETORO" : "PEA" },
+      { id: "fD", label: "Date", type: "date", value: today() }, { id: "fM", label: "Montant (négatif pour un retrait)", type: "number" }],
+      () => { const v = num($("#fM").value), d = $("#fD").value; if (v == null || !d) return false; (S.pf.flows = S.pf.flows || []).push({ id: "f" + Date.now().toString(36), acct: $("#fA").value, d, amount: v }); savePf(); }); break;
+    case "snap": formDialog("Relevé passé", [
+      { id: "fA", label: "Compte", options: [["PEA", "PEA (€)"], ["ETORO", "eToro ($)"]], value: "PEA" },
+      { id: "fD", label: "Date (fin de mois conseillée)", type: "date" }, { id: "fV", label: "Valeur totale du compte, liquidités comprises", type: "number" }],
+      () => { const v = num($("#fV").value), d = $("#fD").value; if (v == null || !d) return false; const a = $("#fA").value; S.pf.manualHistory = (S.pf.manualHistory || []).filter(h => !(h.d === d && h.acct === a)); S.pf.manualHistory.push({ d, acct: a, value: v }); savePf(); }); break;
+    case "sync": await syncGitHub(); break;
+    case "reload": if (confirm("Remplacer les données de ce téléphone par la version GitHub ?")) { LS.del("bourse.pf"); await loadAll(); toast("Version GitHub chargée."); } break;
+    case "comite": runComite(); break;
+    case "apply": applyLevels(t.dataset.src); break;
+    case "ntfytest": {
+      const topic = $("#ntfyTopic").value.trim(); if (!topic) { toast("Indique d'abord le nom du canal."); break; }
+      S.settings.ntfyTopic = topic; saveSettings();
+      try { await fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic, title: "Bourse", message: "Notification test : les alertes arriveront ici.", tags: ["white_check_mark"] }) }); toast("Test envoyé. Vérifie ton téléphone."); }
+      catch { toast("Envoi impossible. Vérifie ta connexion."); } break;
+    }
+    case "saveThresholds": S.pf.settings = Object.assign(S.pf.settings || {}, { dailyMovePct: num($("#setMove").value) ?? 4, vixAlert: num($("#setVix").value) ?? 25, brentAlert: num($("#setBrent").value) ?? 110, indexDropPct: num($("#setDrop").value) ?? 2.5 }); savePf(); toast("Seuils enregistrés."); render(); break;
+    case "addEvent": { const d = $("#evDate").value, l = $("#evLabel").value.trim(); if (!d || !l) { toast("Date et libellé requis."); break; } (S.pf.events = S.pf.events || []).push({ date: d, label: l }); savePf(); render(); break; }
+    case "saveGoal": S.pf.goal = { start: num($("#gStart").value) || 80000, target: num($("#gTarget").value) || 300000, startDate: $("#gDate").value || today(), years: num($("#gYears").value) || 5 }; savePf(); toast("Objectif enregistré."); render(); break;
+    case "saveKeys": Object.assign(S.settings, { apiKey: $("#apiKey").value.trim(), model: $("#model").value, ghOwner: $("#ghOwner").value.trim(), ghRepo: $("#ghRepo").value.trim(), ghToken: $("#ghToken").value.trim() }); saveSettings(); toast("Enregistré sur cet appareil."); render(); break;
+    case "export": { const b = new Blob([JSON.stringify(S.pf, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "portfolio.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); break; }
+    case "theme": { const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark"; LS.set("bourse.theme", document.documentElement.dataset.theme); break; }
+  }
+});
+// Les champs GitHub du panneau sync s'enregistrent aussi quand on les quitte
+document.addEventListener("change", async e => {
+  if (["ghOwner", "ghRepo", "ghToken"].includes(e.target.id)) { S.settings[e.target.id] = e.target.value.trim(); saveSettings(); }
+  if (e.target.id === "importFile" && e.target.files[0]) {
+    try { const pf = JSON.parse(await e.target.files[0].text()); if (!pf.positions || !pf.accounts) throw 0; S.pf = pf; savePf(); toast("Portefeuille importé."); render(); }
+    catch { toast("Fichier non reconnu : il doit venir de cette app."); }
+  }
+});
+$("#btnRefresh").onclick = async () => { await loadData(); toast("Cours rechargés (" + fmtDate(S.prices.updated) + ")."); };
+
+/* ---------- rendu global & chargement ---------- */
+function render() {
+  if (!S.pf) return;
+  renderHero();
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+  const v = { pos: renderPos, perf: renderPerf, conseil: renderConseil, alertes: renderAlertes, reglages: renderReglages }[S.tab] || renderPos;
+  $("#view").innerHTML = v();
+}
+async function loadData() {
+  try { S.prices = await getJSON("data/prices.json"); } catch {}
+  try { S.history = await getJSON("data/history.json"); } catch {}
+  try { S.comiteBot = await getText("data/comite.md"); } catch {}
+  try { S.excel = await getJSON("data/historique_excel.json"); } catch {}
+  render();
+}
+async function loadAll() {
+  const local = LS.get("bourse.pf", null);
+  let remote = null; try { remote = await getJSON("portfolio.json"); } catch {}
+  S.pf = local && (local.dirty || !remote) ? local : (remote || local || structuredClone(EMPTY_PF));
+  if (!local || !local.dirty) savePf(false);
+  render();
+  loadData();
+  getText("prompt_comite.md").then(t => S.prompt = t).catch(() => {});
+}
+const th = LS.get("bourse.theme", null); if (th) document.documentElement.dataset.theme = th;
+loadAll();
+setInterval(loadData, 5 * 60 * 1000);
 </script>
 </body>
 </html>
